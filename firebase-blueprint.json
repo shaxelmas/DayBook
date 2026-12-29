@@ -1,0 +1,1187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private planner preferences for an authenticated Daybook user (no email/PII stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred display name."
+        },
+        "workStart": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Preferred daily start time in HH:MM 24h format."
+        },
+        "workEnd": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Preferred daily end time in HH:MM 24h format."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether browser/phone reminders are enabled."
+        },
+        "defaultReminderMinutes": {
+          "type": "number",
+          "description": "Default reminder offset before due time in minutes (0 to 1440)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "workStart",
+        "workEnd",
+        "notificationsEnabled",
+        "defaultReminderMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryLock": {
+      "title": "DiaryLock",
+      "description": "Salted PBKDF2-SHA256 hash storing the user's optional diary passphrase lock (never plaintext).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Hex-encoded PBKDF2-SHA256 digest."
+        },
+        "salt": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{32}$",
+          "description": "Hex-encoded 16-byte random salt."
+        },
+        "iterations": {
+          "type": "number",
+          "description": "PBKDF2 iteration count (10000 to 500000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "passwordHash",
+        "salt",
+        "iterations",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A calendar-scoped daily task with optional deadline time, reminder timestamp, and scheduled focus block.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the task owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Concise task headline."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional context or checklist notes."
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Target calendar day in YYYY-MM-DD format."
+        },
+        "dueTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Optional deadline time in HH:MM 24h format."
+        },
+        "reminderAt": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional ISO datetime string for push reminder notification."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Task urgency level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "Completion state."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Work", "Personal", "Health", "Errands", "Study", "Finance"],
+          "description": "Task category."
+        },
+        "estimatedMinutes": {
+          "type": "number",
+          "description": "Estimated duration in minutes (5 to 480)."
+        },
+        "scheduledStart": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Optional scheduled start time in HH:MM format."
+        },
+        "scheduledEnd": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Optional scheduled end time in HH:MM format."
+        },
+        "aiReason": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional applied scheduling rationale from the AI planner."
+        },
+        "aiRank": {
+          "type": "number",
+          "description": "Optional 1-based priority rank applied from the AI planner (0 when unset)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "notes",
+        "dueDate",
+        "dueTime",
+        "reminderAt",
+        "priority",
+        "status",
+        "category",
+        "estimatedMinutes",
+        "scheduledStart",
+        "scheduledEnd",
+        "aiReason",
+        "aiRank",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "A private personal diary entry keyed by calendar date YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the diary owner."
+        },
+        "entryDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar day of the diary entry."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional headline for the day."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 15000,
+          "description": "Freeform personal journal text."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["Calm", "Focused", "Grateful", "Energized", "Tired", "Stressed", "Reflective"],
+          "description": "Optional emotional state label for the day."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "entryDate",
+        "title",
+        "content",
+        "mood",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notebook": {
+      "title": "Notebook",
+      "description": "A subject notebook organizing study and personal notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["navy", "slate", "sage", "amber", "plum", "teal"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "description",
+        "accentColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotePage": {
+      "title": "NotePage",
+      "description": "A structured note page inside a subject notebook.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notebookId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 short topic tags."
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "notebookId",
+        "title",
+        "content",
+        "tags",
+        "isPinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "A YouTube playlist or course syllabus tracked with AI study pacing.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["youtube", "syllabus", "book", "other"]
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "rawSyllabus": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "totalLessons": {
+          "type": "number"
+        },
+        "completedLessons": {
+          "type": "number"
+        },
+        "totalHours": {
+          "type": "number"
+        },
+        "targetCompletionDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "hoursPerWeek": {
+          "type": "number"
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "aiPaceNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceType",
+        "sourceUrl",
+        "rawSyllabus",
+        "totalLessons",
+        "completedLessons",
+        "totalHours",
+        "targetCompletionDate",
+        "hoursPerWeek",
+        "aiSummary",
+        "aiPaceNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "A daily, weekly, or monthly target milestone generated for a course.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "periodType": {
+          "type": "string",
+          "enum": ["day", "week", "month"]
+        },
+        "periodLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "periodIndex": {
+          "type": "number"
+        },
+        "estimatedMinutes": {
+          "type": "number"
+        },
+        "lessonsCount": {
+          "type": "number"
+        },
+        "dailyEffort": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "topics": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "courseId",
+        "title",
+        "periodType",
+        "periodLabel",
+        "periodIndex",
+        "estimatedMinutes",
+        "lessonsCount",
+        "dailyEffort",
+        "topics",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimetableBlock": {
+      "title": "TimetableBlock",
+      "description": "A recurring daily timetable slot such as a class, chore, meal, commute, or workout.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Class", "Chore", "Work", "Study", "Health", "Meal", "Commute", "Personal"]
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "days": {
+          "type": "array",
+          "description": "Weekday indices (0=Sun through 6=Sat) when this block repeats."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "startTime",
+        "endTime",
+        "durationMinutes",
+        "days",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimetableSettings": {
+      "title": "TimetableSettings",
+      "description": "User sleep schedule used to calculate daily awake and remaining free hours.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sleepStart": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "sleepEnd": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "sleepMinutes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sleepStart",
+        "sleepEnd",
+        "sleepMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryMessage": {
+      "title": "DiaryMessage",
+      "description": "A single message turn in the private AI diary companion conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "entryDate",
+        "role",
+        "text",
+        "createdAt"
+      ]
+    },
+    "ExpenseBudget": {
+      "title": "ExpenseBudget",
+      "description": "Monthly budget and currency settings for the private expense tracker keyed by YYYY-MM.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "monthKey": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "budgetAmount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "monthKey",
+        "budgetAmount",
+        "currency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseEntry": {
+      "title": "ExpenseEntry",
+      "description": "An individual spending entry subtracted from the monthly budget.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "monthKey": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "expenseDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "amount": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Food & Dining",
+            "Groceries",
+            "Transport",
+            "Shopping",
+            "Bills & Utilities",
+            "Rent",
+            "Entertainment",
+            "Subscriptions",
+            "Health",
+            "Education",
+            "Personal",
+            "Other"
+          ]
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["essential", "discretionary"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "monthKey",
+        "expenseDate",
+        "title",
+        "amount",
+        "category",
+        "necessity",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseReminder": {
+      "title": "ExpenseReminder",
+      "description": "A user-configured bill, recharge, or renewal reminder alert set inside Expenses.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["recharge", "bill", "subscription", "other"]
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "reminderTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "repeatMonthly": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "done"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "kind",
+        "dueDate",
+        "reminderTime",
+        "repeatMonthly",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyllabusItem": {
+      "title": "SyllabusItem",
+      "description": "A checklist topic belonging to a subject notebook syllabus for tracking study completion.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notebookId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "unitLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "estimatedMinutes": {
+          "type": "number"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "notebookId",
+        "unitLabel",
+        "title",
+        "details",
+        "estimatedMinutes",
+        "sortOrder",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CourseNotebookLink": {
+      "title": "CourseNotebookLink",
+      "description": "Connects a course to a subject notebook so lecture notes and AI explanations appear inside the course workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notebookId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "courseId", "notebookId", "createdAt", "updatedAt"]
+    },
+    "CourseMaterial": {
+      "title": "CourseMaterial",
+      "description": "A YouTube session, web article, doc, or PDF study resource attached to a course and distributed into daily targets.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["youtube", "web", "pdf", "doc"]
+        },
+        "estimatedMinutes": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "courseId",
+        "title",
+        "url",
+        "kind",
+        "estimatedMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultLock": {
+      "title": "VaultLock",
+      "description": "Independent PBKDF2-SHA256 master password lock, encryption salt, and optional AES-GCM-encrypted mobile authenticator OTP secret for the Password Vault.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "salt": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "encryptionSalt": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "iterations": {
+          "type": "number"
+        },
+        "totpEnabled": {
+          "type": "boolean"
+        },
+        "totpSecretCipher": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^$|^[a-f0-9]+$"
+        },
+        "totpSecretIv": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^$|^[a-f0-9]{24}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "passwordHash",
+        "salt",
+        "encryptionSalt",
+        "iterations",
+        "totpEnabled",
+        "totpSecretCipher",
+        "totpSecretIv",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "A saved account/entity whose password and secret notes are encrypted client-side with AES-GCM-256 derived from the user's Vault Master Password.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entityName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Banking", "Email", "Social", "Work", "Study", "Shopping", "Entertainment", "Finance", "Other"]
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^$|^https?://.+"
+        },
+        "passwordCipher": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 4096,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "passwordIv": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "entityName",
+        "category",
+        "username",
+        "websiteUrl",
+        "passwordCipher",
+        "passwordIv",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user private planner preferences and notification settings."
+    },
+    "/users/{userId}/security/{lockId}": {
+      "schema": { "$ref": "#/entities/DiaryLock" },
+      "description": "Independent PBKDF2-SHA256 passphrase locks (diaryLock and expenseLock)."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/TimetableSettings" },
+      "description": "Per-user daily sleep time configuration for the timetable time-budget calculator."
+    },
+    "/users/{userId}/timetable/{blockId}": {
+      "schema": { "$ref": "#/entities/TimetableBlock" },
+      "description": "Recurring daily timetable blocks such as classes, chores, meals, and commute."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Daily tasks, deadlines, reminders, and scheduled blocks owned by the user."
+    },
+    "/users/{userId}/diary/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Private personal diary entries keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/diary/{entryId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DiaryMessage" },
+      "description": "Private AI reflection conversation messages tied to a diary entry date."
+    },
+    "/users/{userId}/expenseBudgets/{monthKey}": {
+      "schema": { "$ref": "#/entities/ExpenseBudget" },
+      "description": "Monthly spending budget and currency settings keyed by YYYY-MM."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseEntry" },
+      "description": "Individual monthly expenses subtracted from the monthly budget."
+    },
+    "/users/{userId}/expenseReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ExpenseReminder" },
+      "description": "User-set recharge, bill, and renewal reminder alerts shown on the overview."
+    },
+    "/users/{userId}/notebooks/{notebookId}": {
+      "schema": { "$ref": "#/entities/Notebook" },
+      "description": "Subject notebooks for organizing notes."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NotePage" },
+      "description": "Individual note pages linked to a subject notebook."
+    },
+    "/users/{userId}/syllabusItems/{itemId}": {
+      "schema": { "$ref": "#/entities/SyllabusItem" },
+      "description": "Subject syllabus checklist topics linked to a notebook for tracking completion."
+    },
+    "/users/{userId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "YouTube playlists and course syllabi tracked by the user."
+    },
+    "/users/{userId}/courseModules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Daily, weekly, and monthly course target milestones."
+    },
+    "/users/{userId}/courseLinks/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseNotebookLink" },
+      "description": "Connects a course to a subject notebook for side-by-side note-taking."
+    },
+    "/users/{userId}/courseMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/CourseMaterial" },
+      "description": "YouTube sessions and web study resource links belonging to a course."
+    },
+    "/users/{userId}/vaultConfig/{configId}": {
+      "schema": { "$ref": "#/entities/VaultLock" },
+      "description": "Password Vault master lock hash, AES encryption salt, and encrypted mobile OTP secret."
+    },
+    "/users/{userId}/vaultItems/{itemId}": {
+      "schema": { "$ref": "#/entities/VaultItem" },
+      "description": "Client-side AES-GCM-256 encrypted password entries for different entities."
+    }
+  }
+}

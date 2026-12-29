@@ -1,0 +1,6 @@
+{
+  "name": "Daybook",
+  "description": "A calendar-based daily task planner with AI-assisted prioritization, schedule structuring, phone reminder notifications, and a separate personal diary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
